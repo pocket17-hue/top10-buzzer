@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TOP 10 SHOW - Buzzer Capitano</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  
+  <!-- Firebase App & Realtime Database SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #070312;
+      --cyan: #38bdf8;
+      --magenta: #f43f5e;
+      --gold: #fbbf24;
+      --amber: #f59e0b;
+      --darkgold: #b45309;
+      --green: #34d399;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 50% 10%, rgba(251, 191, 36, 0.18) 0%, transparent 60%),
+        radial-gradient(circle at 10% 40%, rgba(56, 189, 248, 0.14) 0%, transparent 50%),
+        radial-gradient(circle at 90% 40%, rgba(244, 63, 94, 0.14) 0%, transparent 50%),
+        linear-gradient(180deg, #130526 0%, #070312 100%);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .top-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: var(--gold);
+      text-transform: uppercase;
+      padding: 6px 18px;
+      border: 1px solid rgba(255, 190, 11, 0.5);
+      border-radius: 999px;
+      background: rgba(255, 190, 11, 0.1);
+      margin-top: 6px;
+    }
+
+    .main-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      background: linear-gradient(180deg, #ffffff 30%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-top: 8px;
+    }
+
+    .sub-title {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* ================= 1. SETUP SQUADRA E NOME ================= */
+    .setup-container {
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: auto 0;
+    }
+
+    .team-choice-btn {
+      width: 100%;
+      padding: 18px 16px;
+      border-radius: 16px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .choice-cyan {
+      background: linear-gradient(135deg, rgba(14, 45, 95, 0.75) 0%, rgba(5, 20, 50, 0.9) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 2px solid var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.3), 0 0 20px rgba(56, 189, 248, 0.25);
+    }
+    .choice-cyan.selected {
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      color: #040814;
+      box-shadow: 0 0 35px rgba(56, 189, 248, 0.7), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+      transform: scale(1.02);
+    }
+
+    .choice-magenta {
+      background: linear-gradient(135deg, rgba(120, 20, 40, 0.75) 0%, rgba(50, 5, 15, 0.9) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 2px solid var(--magenta);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.3), 0 0 20px rgba(244, 63, 94, 0.25);
+    }
+    .choice-magenta.selected {
+      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+      color: #ffffff;
+      box-shadow: 0 0 35px rgba(244, 63, 94, 0.7), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+      transform: scale(1.02);
+    }
+
+    .choice-disabled {
+      opacity: 0.35;
+      filter: grayscale(0.8);
+      pointer-events: none;
+      border-color: #64748b !important;
+      color: #94a3b8 !important;
+    }
+
+    .choice-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      opacity: 0.85;
+    }
+
+    .team-input-box {
+      width: 100%;
+      background: rgba(15, 25, 55, 0.85);
+      backdrop-filter: blur(15px);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: #ffffff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      outline: none;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+      transition: all 0.2s;
+    }
+
+    .team-input-box:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 25px rgba(251, 191, 36, 0.4), inset 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .btn-confirm {
+      width: 100%;
+      background: linear-gradient(180deg, #fcd34d 0%, var(--amber) 50%, var(--darkgold) 100%);
+      color: #0b1120;
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      border-radius: 16px;
+      padding: 16px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #78350f, 0 10px 25px rgba(245, 158, 11, 0.5), inset 0 2px 4px rgba(255,255,255,0.7);
+      transition: transform 0.15s;
+    }
+
+    .btn-confirm:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #78350f, 0 6px 15px rgba(245, 158, 11, 0.4);
+    }
+
+    /* ================= 2. SCHERMATA BUZZER DI GIOCO ================= */
+    .buzzer-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .team-badge-active {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 6px 20px;
+      border-radius: 999px;
+      margin-top: 4px;
+      backdrop-filter: blur(10px);
+    }
+
+    .badge-cyan {
+      color: var(--cyan);
+      border: 2px solid var(--cyan);
+      background: rgba(14, 45, 95, 0.5);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+    }
+
+    .badge-magenta {
+      color: var(--magenta);
+      border: 2px solid var(--magenta);
+      background: rgba(120, 20, 40, 0.5);
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.35);
+    }
+
+    /* IL GRANDE PULSANTONE BUZZER 3D GLASS ROYALE */
+    .buzzer-arena {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .big-buzzer-btn {
+      width: 270px;
+      height: 270px;
+      border-radius: 50%;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      touch-action: manipulation;
+      transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    /* STATO 1: STANDBY / BLOCCATO */
+    .buzzer-idle {
+      background: radial-gradient(circle at 35% 35%, #2a3447 0%, #0f172a 100%);
+      border: 6px solid #475569;
+      color: #94a3b8;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7), inset 0 6px 12px rgba(255, 255, 255, 0.15);
+      cursor: not-allowed;
+    }
+
+    /* STATO 2: ARMATO / PREMERE ORA! (Smeraldo Brillante + Oro 24K) */
+    .buzzer-armed {
+      background: radial-gradient(circle at 35% 35%, #6ee7b7 0%, #10b981 50%, #047857 100%);
+      border: 6px solid #ffffff;
+      color: #040814;
+      box-shadow: 
+        0 0 60px rgba(16, 185, 129, 0.8),
+        0 16px 40px rgba(0, 0, 0, 0.8),
+        inset 0 6px 16px rgba(255, 255, 255, 0.8),
+        inset 0 -6px 16px rgba(0, 0, 0, 0.5);
+      animation: pulseBuzzer 0.8s ease-in-out infinite alternate;
+      cursor: pointer;
+    }
+
+    @keyframes pulseBuzzer {
+      0% { transform: scale(0.97); }
+      100% { transform: scale(1.05); }
+    }
+
+    /* STATO 3: HAI VINTO IL BUZZ! */
+    .buzzer-won {
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #fbbf24 50%, #f59e0b 80%, #b45309 100%);
+      border: 6px solid #ffffff;
+      color: #040814;
+      box-shadow: 0 0 70px rgba(251, 191, 36, 0.95), inset 0 4px 18px #fff;
+      transform: scale(1.04);
+    }
+
+    /* STATO 4: TROPPO TARDI (PERSO) */
+    .buzzer-lost {
+      background: radial-gradient(circle at 35% 35%, #7f1d1d 0%, #450a0a 100%);
+      border: 6px solid #991b1b;
+      color: #fca5a5;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7);
+      opacity: 0.6;
+    }
+
+    .buzzer-text-main {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .buzzer-text-sub {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    .status-banner {
+      width: 100%;
+      background: rgba(15, 25, 55, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SCHERMATA 1: SETUP SQUADRA ================= -->
+  <div class="screen active" id="screen-setup">
+    <div>
+      <div class="top-pill">✨ CAPITANO DI SQUADRA ✨</div>
+      <h1 class="main-title">TOP 10 SHOW</h1>
+      <p class="sub-title">Scegli la tua squadra e inserisci il nome</p>
+    </div>
+
+    <div class="setup-container">
+      <!-- Scelta Squadra A -->
+      <button class="team-choice-btn choice-cyan" id="btn-choose-a" onclick="selectTeam('A')">
+        <span>SQUADRA A</span>
+        <span class="choice-tag" id="tag-a">💎 BLU ZAFFIRO</span>
+      </button>
+
+      <!-- Scelta Squadra B -->
+      <button class="team-choice-btn choice-magenta" id="btn-choose-b" onclick="selectTeam('B')">
+        <span>SQUADRA B</span>
+        <span class="choice-tag" id="tag-b">👑 ROSSO RUBINO</span>
+      </button>
+
+      <!-- Input Nome Squadra -->
+      <input type="text" id="input-team-name" class="team-input-box" placeholder="NOME DELLA SQUADRA" maxlength="20">
+
+      <button class="btn-confirm" id="btn-confirm-team" onclick="confirmTeamSelection()">CONFERMA SQUADRA ➔</button>
+    </div>
+
+    <div style="font-size: 0.75rem; color: #94a3b8; padding-bottom: 8px;">
+      Il nome apparirà in tempo reale sulla TV dello show
+    </div>
+  </div>
+
+  <!-- ================= SCHERMATA 2: BUZZER ================= -->
+  <div class="screen" id="screen-buzzer">
+    <div class="buzzer-header">
+      <div class="top-pill">BUZZER IN TEMPO REALE</div>
+      <div class="team-badge-active" id="my-team-badge">SQUADRA BLU</div>
+    </div>
+
+    <div class="buzzer-arena">
+      <button class="big-buzzer-btn buzzer-idle" id="big-buzzer" onclick="onBuzzerPress()">
+        <span class="buzzer-text-main" id="buzzer-text-main">ATTENDI</span>
+        <span class="buzzer-text-sub" id="buzzer-text-sub">Ascolta il conduttore</span>
+      </button>
+    </div>
+
+    <div class="status-banner" id="status-banner">
+      In attesa che il conduttore dia il via...
+    </div>
+  </div>
+
+  <script>
+    // Configurazione Firebase Realtime Database
+    // NOTA: Usiamo la configurazione del progetto Firebase locale/cloud
+    const firebaseConfig = {
+      databaseURL: "https://top10show-game-default-rtdb.europe-west1.firebasedatabase.app"
+    };
+
+    // Fallback sicuro se offline / test locale con BroadcastChannel
+    let fbDb = null;
+    let roomRef = null;
+    let localChannel = null;
+
+    try {
+      if (typeof firebase !== 'undefined') {
+        const app = firebase.initializeApp(firebaseConfig);
+        fbDb = firebase.database(app);
+        roomRef = fbDb.ref('top10_live_room');
+      }
+    } catch(e) {
+      console.warn("Firebase online non attivo o offline, uso fallback locale:", e);
+    }
+
+    // Fallback BroadcastChannel per comunicare istantaneamente con quiz_pro.html
+    try {
+      localChannel = new BroadcastChannel('top10_buzzer_channel');
+    } catch(e) {}
+
+    let selectedTeam = null; // 'A' o 'B'
+    let myTeamName = '';
+    let buzzerArmed = false;
+    let buzzerWinner = null;
+
+    // Seleziona Squadra A o B
+    function selectTeam(team) {
+      selectedTeam = team;
+      document.getElementById('btn-choose-a').classList.toggle('selected', team === 'A');
+      document.getElementById('btn-choose-b').classList.toggle('selected', team === 'B');
+      
+      const input = document.getElementById('input-team-name');
+      if (!input.value.trim()) {
+        input.value = team === 'A' ? 'SQUADRA BLU' : 'SQUADRA ROSA';
+      }
+      input.focus();
+    }
+
+    // Conferma la squadra e invia il nome
+    function confirmTeamSelection() {
+      if (!selectedTeam) {
+        alert("Per favore seleziona prima la Squadra A o la Squadra B!");
+        return;
+      }
+
+      const input = document.getElementById('input-team-name');
+      myTeamName = input.value.trim() || (selectedTeam === 'A' ? 'SQUADRA BLU' : 'SQUADRA ROSA');
+
+      // Notifica via Firebase
+      if (roomRef) {
+        roomRef.child('teams/' + selectedTeam).set({
+          name: myTeamName,
+          connected: true,
+          timestamp: Date.now()
+        });
+      }
+
+      // Notifica via BroadcastChannel locale
+      if (localChannel) {
+        localChannel.postMessage({
+          type: 'TEAM_UPDATED',
+          team: selectedTeam,
+          name: myTeamName
+        });
+      }
+
+      // Configura badge e passa allo schermo buzzer
+      const badge = document.getElementById('my-team-badge');
+      badge.textContent = myTeamName;
+      badge.className = 'team-badge-active ' + (selectedTeam === 'A' ? 'badge-cyan' : 'badge-magenta');
+
+      document.getElementById('screen-setup').classList.remove('active');
+      document.getElementById('screen-buzzer').classList.add('active');
+
+      if (navigator.vibrate) navigator.vibrate(60);
+    }
+
+    // Ascolto stato dal Conduttore (Firebase o BroadcastChannel)
+    function handleBuzzerState(data) {
+      if (!data) return;
+      
+      // Controllo se un'altra squadra ha già scelto una lettera
+      if (data.teams) {
+        const teamAOccupied = data.teams.A && data.teams.A.connected && selectedTeam !== 'A';
+        const teamBOccupied = data.teams.B && data.teams.B.connected && selectedTeam !== 'B';
+        document.getElementById('btn-choose-a').classList.toggle('choice-disabled', teamAOccupied);
+        document.getElementById('btn-choose-b').classList.toggle('choice-disabled', teamBOccupied);
+        if (teamAOccupied) document.getElementById('tag-a').textContent = "🔒 OCCUPATA";
+        if (teamBOccupied) document.getElementById('tag-b').textContent = "🔒 OCCUPATA";
+      }
+
+      // Stato Buzzer di gioco
+      const buzzer = data.buzzer || {};
+      const buzzerBtn = document.getElementById('big-buzzer');
+      const textMain = document.getElementById('buzzer-text-main');
+      const textSub = document.getElementById('buzzer-text-sub');
+      const statusBanner = document.getElementById('status-banner');
+
+      if (buzzer.state === 'armed') {
+        buzzerArmed = true;
+        buzzerWinner = null;
+        buzzerBtn.className = 'big-buzzer-btn buzzer-armed';
+        textMain.textContent = 'BUZZ!';
+        textSub.textContent = 'PREMI SUBITO!';
+        statusBanner.textContent = '⚡ BUZZER ATTIVO! Tocca il pulsante!';
+        statusBanner.style.color = '#00ff88';
+      } else if (buzzer.state === 'buzzed') {
+        buzzerArmed = false;
+        buzzerWinner = buzzer.winner;
+
+        if (buzzer.winner === selectedTeam) {
+          buzzerBtn.className = 'big-buzzer-btn buzzer-won';
+          textMain.textContent = 'PRESO!';
+          textSub.textContent = 'SEI IL PIÙ VELOCE!';
+          statusBanner.textContent = '🎉 HAI PRENOTATO TU! Rispondi alla domanda!';
+          statusBanner.style.color = '#ffbe0b';
+          if (navigator.vibrate) navigator.vibrate([80, 50, 150]);
+        } else {
+          buzzerBtn.className = 'big-buzzer-btn buzzer-lost';
+          textMain.textContent = 'TARDI!';
+          const diff = buzzer.diffMs ? `(+${(buzzer.diffMs / 1000).toFixed(2)}s)` : '';
+          textSub.textContent = 'PRENOTATO DAGLI AVVERSARI';
+          statusBanner.textContent = `❌ Prenotato dall'altra squadra! ${diff}`;
+          statusBanner.style.color = '#ff8099';
+          if (navigator.vibrate) navigator.vibrate(200);
+        }
+      } else {
+        // Idle
+        buzzerArmed = false;
+        buzzerWinner = null;
+        buzzerBtn.className = 'big-buzzer-btn buzzer-idle';
+        textMain.textContent = 'ATTENDI';
+        textSub.textContent = 'Ascolta il conduttore';
+        statusBanner.textContent = 'In attesa che il conduttore sblocchi il buzzer...';
+        statusBanner.style.color = '#94a3b8';
+      }
+    }
+
+    // Pressione del Buzzer
+    function onBuzzerPress() {
+      if (!buzzerArmed) {
+        if (navigator.vibrate) navigator.vibrate(40);
+        return;
+      }
+
+      const pressTime = Date.now();
+      buzzerArmed = false; // Blocco immediato sul client per evitare doppi tocchi
+
+      if (navigator.vibrate) navigator.vibrate([50, 50, 100]);
+
+      // Invia via Firebase con transazione/atomic check
+      if (roomRef) {
+        roomRef.child('buzzer').transaction((current) => {
+          if (!current || current.state !== 'buzzed') {
+            return {
+              state: 'buzzed',
+              winner: selectedTeam,
+              time: pressTime
+            };
+          }
+          return; // Già premuto da un altro
+        });
+      }
+
+      // Notifica via BroadcastChannel locale
+      if (localChannel) {
+        localChannel.postMessage({
+          type: 'BUZZ_PRESSED',
+          team: selectedTeam,
+          time: pressTime
+        });
+      }
+    }
+
+    // Registra ascoltatore Firebase
+    if (roomRef) {
+      roomRef.on('value', (snapshot) => {
+        const val = snapshot.val();
+        if (val) handleBuzzerState(val);
+      });
+    }
+
+    // Registra ascoltatore BroadcastChannel
+    if (localChannel) {
+      localChannel.onmessage = (e) => {
+        if (e.data && e.data.type === 'STATE_SYNC') {
+          handleBuzzerState(e.data.payload);
+        }
+      };
+      // Chiede sincronizzazione iniziale
+      localChannel.postMessage({ type: 'REQUEST_SYNC' });
+    }
+  </script>
+</body>
+</html>
